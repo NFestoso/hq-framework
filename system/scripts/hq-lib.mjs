@@ -142,7 +142,7 @@ export function loadRepos() {
   }
 }
 
-// Claude Code keeps each project's memory in ~/.claude/projects/<path with non-alphanumerics as "-">/memory.
+// Claude Code keeps each project's memory in the home folder under .claude/projects/<path with non-alphanumerics as "-">/memory.
 export function memoryDirFor(path) {
   return join(homedir(), ".claude", "projects", resolve(path).replace(/[^A-Za-z0-9]/g, "-"), "memory");
 }

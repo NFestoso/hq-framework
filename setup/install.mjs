@@ -102,12 +102,16 @@ if (process.argv.includes("--retro-schedule")) {
   mkdirSync(dirname(logPath), { recursive: true });
   writeFileSync(mcpPath, '{"mcpServers":{}}\n');
   const q = (x) => `'${x.replace(/'/g, `'\\''`)}'`;
-  const allowed = "Read Glob Grep Skill Edit(system/state/**) Write(system/state/**) Bash(node system/scripts/hq-audit.mjs:*) Bash(node system/scripts/transcript-mine.mjs:*)";
+  // Edit rules cover Write too. Absolute-path variants are added only when the HQ path has no spaces,
+  // because --allowedTools splits on spaces.
+  const scripts = ["hq-audit.mjs", "transcript-mine.mjs"];
+  const allowed = ["Read Glob Grep Skill Edit(system/state/**)", ...scripts.map((s) => `Bash(node system/scripts/${s}:*)`),
+    ...(/\s/.test(HQ) ? [] : scripts.map((s) => `Bash(node ${join(HQ, "system", "scripts", s)}:*)`))].join(" ");
   const denied = "WebFetch WebSearch Agent RemoteTrigger CronCreate CronDelete ScheduleWakeup SendMessage PushNotification EnterWorktree NotebookEdit";
   const cmd = claudeBin && [
     `cd ${q(HQ)}`,
     `echo "=== heartbeat $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="`,
-    `${q(claudeBin)} -p "/retro" --strict-mcp-config --mcp-config ${q(mcpPath)} --permission-mode dontAsk --add-dir ${q(join(homedir(), ".claude", "projects"))} --disallowedTools ${q(denied)} --allowedTools ${q(allowed)} --max-turns 40`,
+    `${q(claudeBin)} -p "/retro" --strict-mcp-config --mcp-config ${q(mcpPath)} --permission-mode dontAsk --add-dir ${q(join(homedir(), ".claude", "projects"))} --disallowedTools ${q(denied)} --allowedTools ${q(allowed)} --max-turns 40 </dev/null`,
   ].join(" && ") + `; echo "exit $?"`;
   if (!claudeBin) problems.push("--retro-schedule: claude CLI not found on PATH; schedule not created.");
   else if (platform() === "darwin") {

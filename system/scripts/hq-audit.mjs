@@ -15,8 +15,8 @@ const HOME = homedir().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const CLAUDE_MD_BUDGET = 200;
 // Dated logs record history, so old paths there are not errors.
-const SKIP_DIRS = new Set([".git", "node_modules", "journal", "research", "knowledge", "_raw", "private", "state", "dist", "public", "examples"]);
-const SKIP_FILES = /(^|\/)((status|decisions|changelog|proposals-archive|tasks)\.md|repos\.example\.json)$/;
+const SKIP_DIRS = new Set([".git", "node_modules", "journal", "research", "knowledge", "_raw", "private", "state", "dist", "public", "examples", "docs"]);
+const SKIP_FILES = /(^|\/)((status|decisions|changelog|proposals-archive|tasks)\.md|repos(\.example)?\.json)$/; // the registry is checked in step 2
 const TEXT = /\.(md|json|mjs|js|sh|plist)$/;
 
 const ignore = (() => {

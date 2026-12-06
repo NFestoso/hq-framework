@@ -11,7 +11,9 @@ proposals, and opens one PR. Never merge, in either phase. Switch to B only afte
 
 PHASE: A
 
-1. Run `node system/scripts/hq-audit.mjs --quiet` and `node system/scripts/transcript-mine.mjs --days 7`.
+1. From the HQ root, run exactly `node system/scripts/hq-audit.mjs --quiet` and
+   `node system/scripts/transcript-mine.mjs --days 7` (relative paths, no `cd`, no chaining, so the scheduled
+   run's allowlist matches).
    Read `system/state/audit.json` and `system/state/retro-signals.json`. Compare with the last report in
    `system/state/retro/` if one exists.
 2. Pick the 5 biggest friction points. Sources, in order:
