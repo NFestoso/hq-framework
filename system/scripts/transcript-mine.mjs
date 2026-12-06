@@ -68,11 +68,14 @@ for (const dir of dirs) {
           if (b.is_error && /doesn't want to proceed|was rejected|user declined/i.test(txt)) {
             const n = toolName.get(b.tool_use_id);
             // A plan sent back with a question or an added ask is feedback, not a wrong plan.
-            const fb = (txt.split(/the user said:?/i)[1] || "").trim();
+            // Claude Code appends a "Note: The user's next message may contain a correction..." line. Drop it,
+            // or the trailing "?" test never sees the user's own words.
+            const fb = (txt.split(/the user said:?/i)[1] || "").replace(/\s*Note: The user's next message[\s\S]*$/, "").trim();
             const planKind = /\?\s*$|^(also|and|can you|could you|what|why|how)\b/i.test(fb) ? "plan_questions" : "plan_rejections";
             inc(P, n === "ExitPlanMode" ? planKind : n === "AskUserQuestion" ? "question_rejections" : "tool_denials");
           }
-          if (/denied by the Claude Code auto mode classifier/.test(txt)) inc(P, "classifier_denials");
+          // Only real denials are errors. Tool output that merely quotes the text (grep, file reads) is not.
+          if (b.is_error && /denied by the Claude Code auto mode classifier/.test(txt)) inc(P, "classifier_denials");
         }
         const c = d.message.content;
         const raw = c.filter((b) => b?.type === "text").map((b) => b.text).join("\n");
