@@ -11,4 +11,4 @@ For the input:
 3. Cheapest test that would falsify the riskiest assumption.
 4. What a better-resourced competitor (or a senior engineer, for technical plans) would do instead.
 5. Verdict: proceed / revise / kill, one line why.
-No praise, no filler. ≤30 lines.
+No praise, no filler. ≤25 lines.
