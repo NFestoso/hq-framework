@@ -34,6 +34,17 @@ Accuracy over speed. This runs in the main session; subagents cannot ask questio
    Optional: a `## Daily check-in` and/or `## Weekly review inputs` heading — plain-English
    instructions for what `/daily`/`/weekly-review` should surface or log for this venture, if the
    user wants those skills to cover it. Neither heading is required; most ventures won't have one.
+   If ventures/parked-ideas.md doesn't exist, create it with an index table and these brainstorm rules
+   (ask if the user wants to change them):
+   ```
+   ## Brainstorm rules
+   1. Think years ahead. Start from where the world is going, then work back to the idea.
+   2. Future proof test. An idea passes only if it is protected from irrelevance, sits in a growing market,
+      and brings real value. If AI makes it pointless, it fails.
+   3. Steal and combine. Take ideas or pieces of ideas from anywhere and join them in a new way.
+   4. Revive what was too early. Past ideas, failed attempts and open source repos that could not work in
+      their time but can now, because AI makes them feasible or the timing is finally right.
+   ```
 4. **rhythm** → context/operating-rhythm.md
    Weekly shape. Peak-energy hours. Fixed training and other recurring blocks. Planning horizon.
    Then ask two explicit yes/no questions, framed as optional planning aids, not trackers, no
