@@ -25,7 +25,7 @@ by time of day — force one with `/daily midday`.
 |---|---|
 | "Research X" / "What's the current state of Y?" | researcher (web search, cited) |
 | "Poke holes in this plan" / "Should I do Z?" | critic |
-| "Digest this video / podcast / long doc" | distiller (Gemini) |
+| "Digest this video / podcast / long doc" | distiller (local transcription, free) |
 
 Specialists you've built with `/learn` appear here automatically once they exist.
 

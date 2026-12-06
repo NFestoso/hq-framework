@@ -27,13 +27,6 @@ if (existsSync(settingsPath)) {
   catch { console.error(`${settingsPath} is not valid JSON; fix it and re-run. Nothing changed.`); process.exit(1); }
   copyFileSync(settingsPath, `${settingsPath}.bak-${Date.now()}`);
 }
-// 1. Dependencies for the Gemini script
-if (!existsSync(join(HQ, "node_modules", "@google", "genai"))) {
-  log("Installing npm dependencies...");
-  try { execSync("npm install", { cwd: HQ, stdio: "inherit" }); }
-  catch { problems.push("npm install failed; run it manually in the HQ folder."); }
-}
-
 // 2. Local state file
 const statePath = join(HQ, "system", "sync-state.json");
 if (!existsSync(statePath)) writeFileSync(statePath, JSON.stringify({ repos: {} }, null, 2) + "\n");
@@ -78,9 +71,16 @@ if (!already) settings.hooks.Stop.push({ hooks: [{ type: "command", command: hoo
 writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
 log(`ok    ${settingsPath} (HQ_ROOT, additionalDirectories, Stop hook${already ? " already present" : ""})`);
 
-// 5. Keys (informational only — GEMINI_API_KEY is optional and only needed for /learn;
-// `/onboard` can save it to .env, or export it yourself and re-run this script)
-if (!process.env.GEMINI_API_KEY) log("note  GEMINI_API_KEY not set yet (optional, needed only for /learn — /onboard can set it up)");
+// 5. Local transcription tools (distiller, /learn, system/scripts/media-grab.sh). Optional.
+const has = (bin) => { try { execSync(platform() === "win32" ? `where ${bin}` : `command -v ${bin}`, { stdio: "ignore", shell: true }); return true; } catch { return false; } };
+const missing = ["yt-dlp", "ffmpeg", "whisper-cli"].filter((b) => !has(b));
+if (missing.length) {
+  const how = platform() === "darwin" ? "brew install yt-dlp ffmpeg whisper-cpp"
+    : "install yt-dlp and ffmpeg from your package manager, and build whisper.cpp (github.com/ggml-org/whisper.cpp) so whisper-cli is on PATH";
+  problems.push(`missing ${missing.join(", ")} (optional, needed only by the distiller and /learn). ${how}`);
+}
+const whisperModel = process.env.WHISPER_MODEL || join(homedir(), ".cache", "whisper", "ggml-base.en.bin");
+if (!existsSync(whisperModel)) problems.push(`whisper model missing at ${whisperModel} (optional, about 150 MB). Download ggml-base.en.bin from huggingface.co/ggerganov/whisper.cpp into that folder, or set WHISPER_MODEL`);
 
 log("");
 if (problems.length) { log("Needs attention:"); problems.forEach((p) => warn(p)); }

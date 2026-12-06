@@ -73,7 +73,7 @@ export function unsyncedCount(root, entry) {
 }
 
 // Loads KEY=value lines from .env at the HQ root into process.env, for keys not already set —
-// a shell-exported var always wins. Lets /onboard save things like GEMINI_API_KEY locally
+// a shell-exported var always wins. Lets a user keep local API keys
 // (gitignored) without needing a new terminal. Missing file is not an error.
 export function loadEnvFile(path = join(HQ_ROOT, ".env")) {
   if (!existsSync(path)) return;
