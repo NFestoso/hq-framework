@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node system/scripts/hq-status.mjs:*)",
+      "Bash(node system/scripts/hq-audit.mjs:*)",
+      "Bash(node system/scripts/transcript-mine.mjs:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/system/scripts/hq-status.mjs\" --text",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

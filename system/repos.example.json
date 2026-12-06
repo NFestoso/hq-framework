@@ -1,0 +1,7 @@
+{
+  "_doc": "Registry of your AI repos. setup/install.mjs writes system/repos.json (gitignored) from your real paths, and /sync-hq adds each linked repo. hq-audit.mjs checks every entry.",
+  "repos": [
+    { "name": "hq", "path": ".", "role": "operating system, source of truth for tasks, goals, rules", "venture": null, "remote": null, "linkFile": null, "memory": "~/.claude/projects/-home-you-hq/memory" },
+    { "name": "my-app", "path": "~/code/my-app", "role": "example code project", "venture": "my-app", "remote": "github.com/you/my-app", "linkFile": "CLAUDE.md", "memory": null }
+  ]
+}

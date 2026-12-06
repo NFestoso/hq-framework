@@ -14,6 +14,8 @@ disable-model-invocation: true
      `TODO: fill with /onboard ventures`.
    - Ask before adding this line to the repo's CLAUDE.md (create the file if missing):
      `Business context: <HQ_ROOT>/ventures/<slug>/README.md (read only when needed)`
+   - Add the repo to `$HQ_ROOT/system/repos.json` if it isn't listed (shape in repos.example.json, memory
+     from `memoryDirFor` in system/scripts/hq-lib.mjs), so hq-audit checks it.
 
 3. **Gather.**
    - Commits: `git log --oneline <last_synced_commit>..HEAD`, or `git log --oneline -20` if never synced.

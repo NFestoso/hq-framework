@@ -17,13 +17,19 @@ This is opt-in. If `context/operating-rhythm.md` doesn't exist yet, or exists bu
 3. Write `journal/weekly/YYYY-Www.md` (≤40 lines): goal progress with numbers, wins, misses with
    root cause, per-venture status (flag repos unsynced for 7+ days), decisions due for revisit,
    next week's top priorities.
-4. PROPOSE, don't apply. Append numbered items to `system/proposals.md`:
+4. Read the latest `system/state/retro/*.md` report (from /retro). Fold its fixes in instead of re-deriving
+   friction, broken paths, repeated corrections or repeated manual work. If no report is newer than 8 days,
+   run /retro first. Apply Tier 0 fixes directly (CLAUDE.md Rules). PROPOSE Tier 1 items, don't apply them.
+   Append numbered items to `system/proposals.md`:
    - Stale, duplicated, or ignored lines in CLAUDE.md, USAGE.md, or context/ (show exact diff)
-   - Corrections the user made twice this week → CLAUDE.md rule
-   - Manual work repeated 3+ times → skill candidate
    - Agents/skills unused for 4 weeks → archive
    - Playbook updates backed by results.md
-   - Size budget breaches (CLAUDE.md >200 lines; identity/goals >40 lines)
+   - identity/goals >40 lines
+   - First review of each month only. Rule conflicts. Run `git log --since=<date of last "rule conflict
+     check" line in system/changelog.md> --name-only` over CLAUDE.md, USAGE.md, context/,
+     .claude/skills/*/SKILL.md, .claude/agents/** and the HQ memory folder (see system/repos.json). Read only
+     the changed files, compare them against the rules they touch, and propose a fix for each clash or
+     duplicate. Log "rule conflict check" to system/changelog.md when done, even if nothing was found.
 5. Interactive run: ask approve/reject per number, apply approved ones, log to `system/changelog.md`.
    Unattended run (routine): apply nothing. Commit proposals on a `claude/` branch and open a PR.
 

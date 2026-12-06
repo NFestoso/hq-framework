@@ -70,7 +70,19 @@ for (const r of agentRoots) for (const f of listFilesRecursive(r, ".md")) {
   if (fm?.name && !agents[fm.name]) agents[fm.name] = fm.description;
 }
 
+// Audit and retro. Reads the cached audit; never scans here. Retro heartbeats come from the scheduled run's log.
+let audit = null;
+try { const a = JSON.parse(readFileSync(join(HQ_ROOT, "system", "state", "audit.json"), "utf8")); audit = { count: a.count, at: a.at.slice(0, 10) }; } catch {}
+const retroLog = join(HQ_ROOT, "system", "state", "retro.log");
+const retroReports = listFilesRecursive(join(HQ_ROOT, "system", "state", "retro"), ".md").map((f) => basename(f, ".md")).sort();
+let retro = { last: retroReports.at(-1) || null, scheduled: existsSync(retroLog), stale: false };
+if (retro.scheduled) {
+  const hb = [...readFileSync(retroLog, "utf8").matchAll(/=== heartbeat (\S+) ===/g)].at(-1)?.[1];
+  retro.stale = !hb || Date.now() - Date.parse(hb) > 8 * 864e5;
+}
+
 const status = {
+  audit, retro,
   hq_root: HQ_ROOT, today, location, repo,
   onboarding_needed: onboardingNeeded,
   daily: { log: existsSync(dailyPath) ? dailyPath : null, phases_logged: phases },
@@ -88,6 +100,7 @@ if (!args.includes("--text")) {
   L.push(`Onboarding needed: ${onboardingNeeded ? "yes" : "no"}`);
   L.push(`Daily log today: ${phases.length ? phases.join(", ") : "none"}`);
   L.push(`Weekly review: last ${lastWeekly || "never"}${daysSinceWeekly !== null ? ` (${daysSinceWeekly}d ago)` : ""} | due: ${status.weekly.due ? "yes" : "no"}`);
+  L.push(`Audit: ${audit ? `${audit.count} problem(s) as of ${audit.at} (node system/scripts/hq-audit.mjs)` : "never run"} | Retro: ${retro.last ? `last ${retro.last}` : "never"}${retro.stale ? " | RETRO MISSED (no heartbeat in 8 days)" : ""}`);
   L.push(`Unsynced repos: ${unsynced.length ? unsynced.map((r) => `${r.name} (${r.commits})`).join(", ") : "none"}`);
   L.push(`Skills: ${Object.entries(skills).map(([n, s]) => `/${n}${s.hq_only ? " [HQ only]" : ""}`).join(", ") || "none found"}`);
   L.push(`Agents: ${Object.keys(agents).join(", ") || "none found"}`);
