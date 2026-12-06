@@ -3,7 +3,6 @@
 A personal operating system for Claude Code. Run the onboarding interview once, and every session after
 that already knows your goals, your projects, and how you like to work.
 
-## Why
 - **Stop re-explaining yourself.** One interview builds your context files. Every session starts informed.
 - **Code and everything else, one picture.** `/sync-hq` pulls each code project's status, decisions and
   blockers back into one place.
