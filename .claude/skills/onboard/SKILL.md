@@ -18,9 +18,9 @@ Accuracy over speed. This runs in the main session; subagents cannot ask questio
 - Record only what the user said. No inferred personality traits. No flattering summaries.
 - After each section: write the file, show a ≤10-line summary of what was saved, confirm before continuing.
 - identity.md and goals.md must stay ≤40 lines (they load every session). Overflow → detail files.
-- Do not store passwords, account numbers, government IDs, or health details. Exception: an API
-  key the user opts to save for local tool use (see **stack** below) goes in `.env` at the HQ
-  root (gitignored), never in a context/*.md file, and is never echoed back in a summary.
+- Do not store passwords, account numbers, government IDs, or health details. If the user opts to save an
+  API key for local tool use, it goes in `.env` at the HQ root (gitignored), never in a context/*.md file,
+  and is never echoed back in a summary.
 
 ## Sections → files
 1. **identity** → context/identity.md
@@ -34,6 +34,17 @@ Accuracy over speed. This runs in the main session; subagents cannot ask questio
    Optional: a `## Daily check-in` and/or `## Weekly review inputs` heading — plain-English
    instructions for what `/daily`/`/weekly-review` should surface or log for this venture, if the
    user wants those skills to cover it. Neither heading is required; most ventures won't have one.
+   If ventures/parked-ideas.md doesn't exist, create it with an index table and these brainstorm rules
+   (ask if the user wants to change them):
+   ```
+   ## Brainstorm rules
+   1. Think years ahead. Start from where the world is going, then work back to the idea.
+   2. Future proof test. An idea passes only if it is protected from irrelevance, sits in a growing market,
+      and brings real value. If AI makes it pointless, it fails.
+   3. Steal and combine. Take ideas or pieces of ideas from anywhere and join them in a new way.
+   4. Revive what was too early. Past ideas, failed attempts and open source repos that could not work in
+      their time but can now, because AI makes them feasible or the timing is finally right.
+   ```
 4. **rhythm** → context/operating-rhythm.md
    Weekly shape. Peak-energy hours. Fixed training and other recurring blocks. Planning horizon.
    Then ask two explicit yes/no questions, framed as optional planning aids, not trackers, no
@@ -75,13 +86,24 @@ Accuracy over speed. This runs in the main session; subagents cannot ask questio
 7. **stack** → context/stack.md
    Tools and accounts in use. Source of truth per data type (tasks, calendar, notes, CRM).
    Code repo locations. APIs available. Monthly ceiling for AI/API spend.
-   Also ask: "Set up Gemini now for `/learn` (turns long videos/podcasts/articles into
-   specialists)?" Optional and skippable — nothing else in HQ needs it, and it can be done later
-   with `/onboard stack`. If yes: ask for the key, then write `GEMINI_API_KEY=<key>` to `.env`
-   at the HQ root — create the file if it doesn't exist, keep any other lines already there,
-   never overwrite a key that's already set. Confirm it was saved without repeating the key.
+   Also check the local transcription tools the distiller and `/learn` use (yt-dlp, ffmpeg, whisper-cli and a
+   whisper model). Report what's missing with the install command from `node setup/install.mjs`. Optional,
+   nothing else in HQ needs them.
 8. **boundaries** → context/constraints.md
    Actions that always need approval. Spend limits. Off-limits data or topics. Legal/compliance constraints.
+   Then ask one yes/no question. "Auto-ship" (default off). Should Claude commit and merge its own finished
+   work in HQ without asking each time? If yes, write this block to constraints.md. If no, write
+   `Auto-ship: off` and Claude asks before every commit.
+   ```
+   ## Git (auto-ship on)
+   - Claude ships its own finished work in HQ without asking. Branch, commit, PR, `gh pr merge --merge`.
+     Never squash, never push to main. This includes approved rule changes. Every merge is listed in the
+     end-of-reply summary. Stage only Claude's own hunks, never another session's uncommitted work.
+   - Scheduled runs (like /retro) open PRs and never merge.
+   - Kill switch. If 2 or more reverts or fix-up PRs land in any 2-week window, go back to asking before
+     each commit and tell the user.
+   ```
+   Auto-ship needs the `gh` CLI logged in and a GitHub remote. Check both and say so if missing.
 9. **delegation** → system/proposals.md
    Recurring tasks the user would hand off. For each: frequency, time per occurrence, what good output looks like, a real example of great output.
    Do NOT create agents. Rank proposals by (time per occurrence × frequency).

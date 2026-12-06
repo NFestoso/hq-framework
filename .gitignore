@@ -4,3 +4,5 @@ node_modules/
 .DS_Store
 .claude/settings.local.json
 system/sync-state.json
+system/state/
+system/repos.json

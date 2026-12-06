@@ -17,6 +17,8 @@ disable-model-invocation: true
      - Current repo is unlinked → `/sync-hq` once to link it (only if it's one of the user's projects)
      - Other repos listed as unsynced → name them; `/sync-hq` must be run inside each
      - Weekly review enabled and due → `/weekly-review` (in HQ)
+     - Audit shows problems → `node system/scripts/hq-audit.mjs` (in HQ) and fix them
+     - Retro never run or "RETRO MISSED" → `/retro` (in HQ)
      - Nothing pending → say so in one line
    - **Useful here:** 1–2 plain-English asks for agents that fit the current context (e.g. in a code
      repo: "have the critic review this architecture").

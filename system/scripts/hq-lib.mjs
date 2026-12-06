@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync, readdirSync, statS
 import { join, resolve, dirname, basename, relative, isAbsolute } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
 
 export const HQ_ROOT = resolve(
   process.env.HQ_ROOT || join(dirname(fileURLToPath(import.meta.url)), "..", "..")
@@ -73,7 +74,7 @@ export function unsyncedCount(root, entry) {
 }
 
 // Loads KEY=value lines from .env at the HQ root into process.env, for keys not already set —
-// a shell-exported var always wins. Lets /onboard save things like GEMINI_API_KEY locally
+// a shell-exported var always wins. Lets a user keep local API keys
 // (gitignored) without needing a new terminal. Missing file is not an error.
 export function loadEnvFile(path = join(HQ_ROOT, ".env")) {
   if (!existsSync(path)) return;
@@ -126,3 +127,22 @@ export function listFilesRecursive(dir, ext) {
 }
 
 export { basename, join, existsSync, readFileSync };
+
+// Repo registry. system/repos.json lists the user's AI repos (HQ first). The installer writes it and
+// /sync-hq adds linked repos. It is gitignored because it holds machine paths; repos.example.json shows the shape.
+// Relative paths resolve against HQ_ROOT and "~/" expands to the home folder.
+export const REPOS_PATH = join(HQ_ROOT, "system", "repos.json");
+const expandPath = (p) => (typeof p !== "string" ? p : p.startsWith("~/") ? join(homedir(), p.slice(2)) : resolve(HQ_ROOT, p));
+export function loadRepos() {
+  try {
+    const r = JSON.parse(readFileSync(REPOS_PATH, "utf8")).repos;
+    return Array.isArray(r) ? r.map((e) => ({ ...e, path: expandPath(e.path), memory: e.memory ? expandPath(e.memory) : null })) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Claude Code keeps each project's memory in the home folder under .claude/projects/<path with non-alphanumerics as "-">/memory.
+export function memoryDirFor(path) {
+  return join(homedir(), ".claude", "projects", resolve(path).replace(/[^A-Za-z0-9]/g, "-"), "memory");
+}

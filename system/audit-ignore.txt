@@ -1,0 +1,2 @@
+# hq-audit.mjs skips any problem whose "<file> <detail>" contains one of these lines.
+# Use it for known false positives, one per line. Lines starting with # are comments.

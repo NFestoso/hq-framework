@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Builds a validated specialist from external sources (YouTube, podcasts, articles). Brief → source vetting → Gemini extraction → synthesis → packaging → blind eval.
+description: Builds a validated specialist from external sources (YouTube, podcasts, articles). Brief → source vetting → local transcription and extraction (distiller) → synthesis → packaging → blind eval.
 disable-model-invocation: true
 argument-hint: "<domain> <task the specialist must perform>"
 ---

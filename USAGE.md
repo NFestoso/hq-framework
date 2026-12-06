@@ -10,7 +10,8 @@ It checks where you are and what's pending, then tells you the 1–3 commands th
 | Coding | `cd ~/code/<project> && claude` | work normally |
 | Finished a coding session | inside that project | `/sync-hq` |
 | Any time (if daily check-ins enabled) | HQ | `/daily` |
-| Sunday (if weekly review enabled) | HQ | `/weekly-review` |
+| Sunday (if weekly review enabled) | HQ | `/weekly-review` (reads the latest retro report) |
+| Weekly | HQ, or automatic with `install.mjs --retro-schedule` | `/retro` → `system/state/retro/<date>.md`, top friction and fixes, read only by default |
 | Switching to an unrelated task | anywhere | `/clear` |
 
 `/daily` and `/weekly-review` are both opt-in — turn them on with `/onboard rhythm`. Neither is
@@ -25,7 +26,7 @@ by time of day — force one with `/daily midday`.
 |---|---|
 | "Research X" / "What's the current state of Y?" | researcher (web search, cited) |
 | "Poke holes in this plan" / "Should I do Z?" | critic |
-| "Digest this video / podcast / long doc" | distiller (Gemini) |
+| "Digest this video / podcast / long doc" | distiller (local transcription, free) |
 
 Specialists you've built with `/learn` appear here automatically once they exist.
 
@@ -36,6 +37,7 @@ Specialists you've built with `/learn` appear here automatically once they exist
 | `/learn <domain> <task>` | You've done the same task manually 3+ times and want a specialist |
 | `/onboard <section>` | Goals, ventures, rhythm, voice, or preferences changed |
 | `/hq-help` | Lost, or want the list of what's installed |
+| `node system/scripts/hq-audit.mjs` | Check broken paths, links and memory across HQ and every repo in `system/repos.json` |
 
 ## Code projects
 
@@ -54,10 +56,12 @@ assumes any venture has one; most won't.
 
 ## Rules of thumb
 
-- Claude got the same thing wrong twice → approve a CLAUDE.md proposal.
+- Small fixes (paths, typos, skill wording, memory) Claude applies directly and logs in `system/changelog.md`.
+  Rule changes, new hooks, agents or permissions come as a numbered proposal for you to approve.
+- Claude got the same thing wrong twice → approve a CLAUDE.md proposal. `/retro` finds these for you.
 - Same prompt typed 3 times → new skill.
-- New specialist only after it beats plain Claude in `/learn`'s blind test.
-- Commit HQ at the end of the day: `git add -A && git commit -m "log"`.
+- New specialist only after it beats plain Claude in `/learn`'s blind test. See `examples/business-strategy/`.
+- Commit HQ at the end of the day (`git add -A && git commit -m "log"`), or turn on auto-ship in `/onboard boundaries`.
 
 ## If something seems broken
 
@@ -65,5 +69,5 @@ assumes any venture has one; most won't.
 |---|---|
 | `/hq-help` or `/sync-hq` missing in a code repo | Restart the session. Then `ls ~/.claude/skills` should show both. |
 | Agents missing | `ls ~/.claude/agents/hq-core` should list three files. Restart session. |
-| No sync reminders | Run `/hooks` and confirm a Stop hook mentions `sync-reminder.mjs`. Then run the hook test in README.md. |
-| Anything else | Re-run `node ~/hq/setup/install.mjs` (safe to repeat). |
+| No sync reminders | Run `/hooks` and confirm a Stop hook mentions `sync-reminder.mjs`. Then run the hook test in docs/advanced.md. |
+| Anything else | Re-run `node <hq>/setup/install.mjs` (safe to repeat), then `node system/scripts/hq-audit.mjs`. |
